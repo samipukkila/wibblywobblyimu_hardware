@@ -1,0 +1,40 @@
+name: WibblyWobblyImuCI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: "recursive"
+
+    - name: Set up the build tools
+      run: docker build --build-arg USER_UID=$(id -u) --build-arg USER_GID=$(id -g) --tag wibblywobblyimu-hardware-development ./images/development
+
+    - name: Verify the design
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-hardware-development python3 ./ci_scripts/verify_job.py
+
+    - name: Export JLCPCB files
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-hardware-development python3 ./ci_scripts/jlcpcb_export_job.py
+
+    - name: Export generic files
+      run: docker run --rm --volume $PWD:/workspace --user $(id -u):$(id -g) wibblywobblyimu-hardware-development python3 ./ci_scripts/generic_export_job.py
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: imu-files
+        path: |
+          output/imu
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: devfixture-files
+        path: |
+          output/devfixture

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "devfixturelib")(type "KiCad")(uri "${KIPRJMOD}/devfixturelib.pretty")(options "")(descr ""))
+)

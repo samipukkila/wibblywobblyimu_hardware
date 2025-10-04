@@ -1,0 +1,9 @@
+
+*-save.pro
+*-save.kicad_pcb
+fp-info-cache
+*.net
+*.cmp
+*.bak
+*-backups/
+output/
